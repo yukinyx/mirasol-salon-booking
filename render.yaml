@@ -1,0 +1,16 @@
+# Optional Render Blueprint. You can also set these up by hand in the dashboard.
+services:
+  - type: web
+    name: coolto-cuts
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: FIREBASE_SERVICE_ACCOUNT
+        sync: false
+      - key: ADMIN_PIN
+        sync: false
+      - key: NODE_VERSION
+        value: "20"

@@ -1,0 +1,250 @@
+{
+  "info": {
+    "name": "Coolto Cuts Booking API",
+    "description": "Set baseUrl to your Render URL and pin to your ADMIN_PIN before running. Run in order: request 2 saves a hairstyle id, request 3 saves an open slot, request 4 saves the booking id.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "pin",
+      "value": "1234"
+    },
+    {
+      "key": "hairstyleId",
+      "value": ""
+    },
+    {
+      "key": "stylist",
+      "value": ""
+    },
+    {
+      "key": "date",
+      "value": ""
+    },
+    {
+      "key": "time",
+      "value": ""
+    },
+    {
+      "key": "bookingId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. GET health (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/health"
+      }
+    },
+    {
+      "name": "2. GET hairstyles (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "const j = pm.response.json();",
+              "pm.test('returns hairstyles and barbers', () => { pm.expect(j.data).to.be.an('array').that.is.not.empty; pm.expect(j.stylists).to.be.an('array').that.is.not.empty; });",
+              "// Use a 1-hour hairstyle with a fixed price (not the 'Others' choice), and the first barber.",
+              "const style = j.data.find(s => s.duration === 1 && !s.custom);",
+              "pm.collectionVariables.set('hairstyleId', style.id);",
+              "pm.collectionVariables.set('stylist', j.stylists[0]);",
+              "// A working day one week ahead (the salon is closed on Sundays).",
+              "const d = new Date(Date.now() + 8 * 3600e3); d.setUTCDate(d.getUTCDate() + 7);",
+              "if (d.getUTCDay() === 0) d.setUTCDate(d.getUTCDate() + 1);",
+              "pm.collectionVariables.set('date', d.toISOString().slice(0, 10));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/hairstyles"
+      }
+    },
+    {
+      "name": "3. GET open slots (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "const open = pm.response.json().slots.find(s => s.available);",
+              "pm.test('has an open slot', () => pm.expect(open).to.be.ok);",
+              "pm.collectionVariables.set('time', open.time);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/slots?date={{date}}&stylist={{stylist}}&hairstyleId={{hairstyleId}}"
+      }
+    },
+    {
+      "name": "4. POST booking (201)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('201 Created', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('bookingId', pm.response.json().data.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"hairstyleId\": \"{{hairstyleId}}\",\n  \"stylist\": \"{{stylist}}\",\n  \"date\": \"{{date}}\",\n  \"time\": \"{{time}}\",\n  \"customer\": \"Rowena Dela Cruz\",\n  \"mobile\": \"09187654321\",\n  \"notes\": \"Shoulder length\"\n}"
+        },
+        "url": "{{baseUrl}}/api/bookings"
+      }
+    },
+    {
+      "name": "5. POST same slot again (409)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('409 Conflict', () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"hairstyleId\": \"{{hairstyleId}}\",\n  \"stylist\": \"{{stylist}}\",\n  \"date\": \"{{date}}\",\n  \"time\": \"{{time}}\",\n  \"customer\": \"Mark Bautista\",\n  \"mobile\": \"09171234567\"\n}"
+        },
+        "url": "{{baseUrl}}/api/bookings"
+      }
+    },
+    {
+      "name": "6. POST booking - invalid (400)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('400 Bad Request', () => pm.response.to.have.status(400));",
+              "pm.test('lists errors', () => pm.expect(pm.response.json().errors).to.be.an('array').that.is.not.empty);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"hairstyleId\": \"{{hairstyleId}}\",\n  \"stylist\": \"{{stylist}}\",\n  \"date\": \"2020-01-06\",\n  \"time\": \"10:00\",\n  \"customer\": \"\",\n  \"mobile\": \"12345\"\n}"
+        },
+        "url": "{{baseUrl}}/api/bookings"
+      }
+    },
+    {
+      "name": "7. GET bookings without PIN (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('401 Unauthorized', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/bookings?date={{date}}"
+      }
+    },
+    {
+      "name": "8. GET bookings (200)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('includes new booking', () => pm.expect(pm.response.json().data.map(b => b.id)).to.include(pm.collectionVariables.get('bookingId')));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "x-admin-pin",
+            "value": "{{pin}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/bookings?date={{date}}"
+      }
+    },
+    {
+      "name": "9. GET unknown booking (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('404 Not Found', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "x-admin-pin",
+            "value": "{{pin}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/bookings/MH-XXXXX"
+      }
+    }
+  ]
+}

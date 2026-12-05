@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f0d0e">
+  <title>Coolto Cuts - Staff</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hero">
+    <h1 class="brand"><span class="brand-mark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><path d="M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/></svg></span><span class="brand-text">Coolto Cuts</span></h1>
+    <p class="tagline">Staff dashboard</p>
+    <div class="nav-row">
+      <nav class="switch" data-on="staff" data-home="staff" aria-label="Pages">
+        <span class="pill" aria-hidden="true"></span>
+        <a href="/" data-page="book"><span class="ico"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span> Booking</a>
+        <a href="admin.html" class="active" data-page="staff" aria-current="page"><span class="ico"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></span> Staff</a>
+      </nav>
+    </div>
+    <span class="status-chip" id="dbStatus"></span>
+  </header>
+
+  <form id="pinForm" class="box pin reveal" hidden>
+    <div class="lock"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+    <h2>Staff PIN</h2>
+    <label>PIN <input type="password" id="pin" inputmode="numeric" autocomplete="off"></label>
+    <button type="submit">Open Dashboard</button>
+    <p class="msg err" id="pinMsg"></p>
+  </form>
+
+  <main class="staff" id="staff" hidden>
+    <div class="panel-toggles reveal" role="group" aria-label="Show sections">
+      <button type="button" class="plain panel-btn" data-panel="historyBox" aria-expanded="false" aria-controls="historyBox"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg> Appointment History <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+      <button type="button" class="plain panel-btn" data-panel="barbersBox" aria-expanded="false" aria-controls="barbersBox"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg> Barbers <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+      <button type="button" class="plain panel-btn" data-panel="notesBox" aria-expanded="false" aria-controls="notesBox"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg> Barber Notifications <span class="unread-badge" id="notesTotal" hidden>0</span> <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+    </div>
+
+    <section class="box reveal" style="--i:0">
+      <h2>Active Appointments</h2>
+      <p class="step-sub">Bookings waiting to be served. Marking one done, cancelled or no-show moves it to Appointment History.</p>
+      <div class="filters">
+        <button type="button" class="plain" id="prevDay"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg> Prev</button>
+        <input type="date" id="day">
+        <button type="button" class="plain" id="nextDay">Next <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+        <button type="button" class="plain" id="today">Today</button>
+      </div>
+      <p class="small" id="daySummary"></p>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr><th>Time</th><th>Ref</th><th>Customer</th><th>Mobile</th><th>Hairstyle</th><th>Barber</th><th class="num">Price</th><th>Photo / Notes</th><th>Status</th></tr>
+          </thead>
+          <tbody id="bookingRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="box panel" id="historyBox" hidden role="dialog" aria-modal="true" aria-label="Appointment History">
+      <div class="panel-head">
+        <h2>Appointment History</h2>
+        <button type="button" class="plain panel-close" data-close aria-label="Close Appointment History"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+      <p class="step-sub">Finished appointments, kept in the database. Change a status here to fix a mistake.</p>
+      <div class="history-bar">
+        <div class="tabs history-tabs" id="historyTabs" role="tablist">
+          <button type="button" data-hstatus="" class="on">All <span class="count" data-count="all">0</span></button>
+          <button type="button" data-hstatus="done">Done <span class="count" data-count="done">0</span></button>
+          <button type="button" data-hstatus="cancelled">Cancelled <span class="count" data-count="cancelled">0</span></button>
+          <button type="button" data-hstatus="no-show">No-show <span class="count" data-count="no-show">0</span></button>
+        </div>
+        <label class="sort-pick">Sort
+          <select id="historySort">
+            <option value="desc">Newest first</option>
+            <option value="asc">Oldest first</option>
+          </select>
+        </label>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr><th>Date</th><th>Time</th><th>Final status</th><th>Ref</th><th>Customer</th><th>Mobile</th><th>Hairstyle</th><th>Barber</th><th class="num">Price</th><th>Photo / Notes</th><th>Ended</th><th>Change</th></tr>
+          </thead>
+          <tbody id="historyRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="box panel" id="barbersBox" hidden role="dialog" aria-modal="true" aria-label="Barbers">
+      <div class="panel-head">
+        <h2>Barbers</h2>
+        <button type="button" class="plain panel-close" data-close aria-label="Close Barbers"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+      <p class="step-sub">Customers see every barber here and how free each one is.</p>
+      <ul class="barber-list" id="barberList"></ul>
+      <form class="barber-add" id="barberForm" novalidate>
+        <input name="name" maxlength="40" placeholder="New barber's name" aria-label="New barber's name">
+        <button type="submit">Add Barber</button>
+      </form>
+      <p class="msg" id="barberMsg"></p>
+    </section>
+
+    <section class="box panel" id="notesBox" hidden role="dialog" aria-modal="true" aria-label="Barber Notifications">
+      <div class="panel-head">
+        <h2>Barber Notifications</h2>
+        <button type="button" class="plain panel-close" data-close aria-label="Close Barber Notifications"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+      </div>
+      <p class="step-sub">Each barber gets a notification when a customer books them. Pick a barber to open their inbox.</p>
+      <div class="inbox-pick" id="inboxPick"></div>
+      <div class="inbox" id="inbox" hidden>
+        <div class="inbox-head">
+          <strong id="inboxName"></strong>
+          <button type="button" class="plain" id="markRead">Mark all as read</button>
+        </div>
+        <ul class="notes-list" id="inboxList"></ul>
+      </div>
+    </section>
+
+    <div class="staff-bottom">
+      <section class="box reveal" style="--i:1">
+        <h2>Hairstyles</h2>
+        <div class="scroll">
+          <table>
+            <thead><tr><th></th><th>Name</th><th>Category</th><th class="num">Price</th><th class="num">Hours</th><th class="num">Actions</th></tr></thead>
+            <tbody id="styleRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="box reveal" style="--i:2" id="styleBox">
+        <h2 id="styleFormTitle">Add Hairstyle</h2>
+        <form id="styleForm" novalidate>
+          <label>Name <input name="name" maxlength="50"></label>
+          <div class="pair">
+            <label>Category <select name="category" id="styleCategory"></select></label>
+            <label>Price (₱) <input name="price" type="number" min="1" step="1"></label>
+            <label>Hours <input name="duration" type="number" min="1" max="4" step="1" value="1"></label>
+          </div>
+          <div class="photo-field">
+            <span class="field-label">Photo</span>
+            <div class="photo-row">
+              <div class="photo-preview" id="stylePreview" aria-live="polite"><span>No photo</span></div>
+              <div class="photo-inputs">
+                <label class="upload-btn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg> Upload photo
+                  <input type="file" id="styleFile" accept="image/jpeg,image/png,image/webp">
+                </label>
+                <button type="button" class="plain" id="clearUpload" hidden>Remove upload</button>
+                <label class="small">or paste a photo link <input name="photo" placeholder="https://..."></label>
+              </div>
+            </div>
+          </div>
+          <label>Photo credit (optional) <input name="credit" maxlength="80"></label>
+          <label>Description (optional) <input name="description" maxlength="120"></label>
+          <div class="form-actions">
+            <button type="submit" id="styleSubmit">Add Hairstyle</button>
+            <button type="button" class="plain" id="cancelEdit" hidden>Cancel</button>
+          </div>
+          <p class="msg" id="styleMsg"></p>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <div class="panel-backdrop" id="panelBackdrop" hidden></div>
+
+  <dialog id="photoDialog">
+    <img id="dialogImg" alt="Customer reference photo">
+    <p class="small" id="dialogNotes"></p>
+    <form method="dialog"><button>Close</button></form>
+  </dialog>
+
+  <script src="ui.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0f0d0e">
+  <title>Coolto Cuts - Book</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hero">
+    <h1 class="brand"><span class="brand-mark"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><path d="M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/></svg></span><span class="brand-text">Coolto Cuts</span></h1>
+    <p class="tagline">Book your next look</p>
+    <span class="hours"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> Mon–Sat · 9:00 AM – 6:00 PM</span>
+    <div class="nav-row">
+      <nav class="switch" data-on="book" data-home="book" aria-label="Pages">
+        <span class="pill" aria-hidden="true"></span>
+        <a href="/" class="active" data-page="book" aria-current="page"><span class="ico"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span> Booking</a>
+        <a href="admin.html" data-page="staff"><span class="ico"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></span> Staff</a>
+      </nav>
+      <button type="button" class="bell" id="bellBtn" aria-label="My notifications"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="bell-count" id="bellCount" hidden>0</span></button>
+    </div>
+  </header>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+    <span class="toast-icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span>
+    <div><strong id="toastTitle"></strong><p id="toastMsg"></p></div>
+  </div>
+
+  <dialog id="notesDialog" class="notes-dialog">
+    <div class="notes-dialog-head">
+      <h2>My notifications</h2>
+      <form method="dialog"><button class="plain" aria-label="Close">Close</button></form>
+    </div>
+    <form id="lookupForm" class="lookup" novalidate>
+      <p class="small muted">Enter the name and mobile number you used when you booked.</p>
+      <label>Full name <input name="name" maxlength="60" placeholder="Juan Dela Cruz" autocomplete="name"></label>
+      <label>Mobile number <input name="mobile" maxlength="16" placeholder="09171234567" autocomplete="tel"></label>
+      <button type="submit">Show notifications</button>
+      <p class="msg" id="lookupMsg"></p>
+    </form>
+    <div id="myNotes" hidden>
+      <ul class="notes-list" id="myNotesList"></ul>
+      <button type="button" class="plain" id="forgetMe">Not you? Use a different name or number</button>
+    </div>
+  </dialog>
+
+  <main class="book">
+    <div class="steps">
+      <section class="box reveal" style="--i:0">
+        <div class="step-num">1</div>
+        <h2>Choose a hairstyle</h2>
+        <p class="step-sub">Browse our looks, including K-pop idol inspired styles</p>
+        <div class="tabs" id="tabs"></div>
+        <div class="styles" id="styles"><p class="muted">Loading...</p></div>
+      </section>
+
+      <section class="box reveal" style="--i:1">
+        <div class="step-num">2</div>
+        <h2>Date, barber and time</h2>
+        <p class="step-sub">Pick a day, then a barber. The barbers with the most free time are shown first.</p>
+        <div class="date-row">
+          <label>Date <input type="date" id="date"></label>
+        </div>
+        <div class="barbers" id="barbers"></div>
+        <p class="small muted" id="slotNote">Choose a hairstyle first to see open times.</p>
+        <div class="slots" id="slots"></div>
+      </section>
+
+      <section class="box reveal" style="--i:2">
+        <div class="step-num">3</div>
+        <h2>Your details</h2>
+        <p class="step-sub">So we know who to expect</p>
+        <form id="details" novalidate>
+          <div class="pair">
+            <label>Full name <input name="customer" maxlength="60" autocomplete="name"></label>
+            <label>Mobile number <input name="mobile" maxlength="16" placeholder="09171234567" autocomplete="tel"></label>
+          </div>
+          <label>Notes for the barber (optional)
+            <textarea name="notes" rows="2" maxlength="300" placeholder="e.g. keep the length, hair is colored"></textarea>
+          </label>
+          <div class="upload">
+            <label>Your own reference photo (optional)
+              <input type="file" id="photoInput" accept="image/jpeg,image/png,image/webp">
+            </label>
+            <div class="preview" id="preview" hidden>
+              <img id="previewImg" alt="Reference photo">
+              <button type="button" class="plain" id="removePhoto">Remove</button>
+            </div>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <aside class="box summary reveal" style="--i:3" id="summary">
+      <div class="step-num"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></div>
+      <h2>Your booking</h2>
+      <dl>
+        <dt>Hairstyle</dt><dd id="sumStyle">-</dd>
+        <dt>Barber</dt><dd id="sumStylist">-</dd>
+        <dt>Date</dt><dd id="sumDate">-</dd>
+        <dt>Time</dt><dd id="sumTime">-</dd>
+        <dt>Price</dt><dd id="sumPrice">-</dd>
+      </dl>
+      <button type="button" id="bookBtn">Book Appointment</button>
+      <p class="msg" id="msg"></p>
+      <p class="small muted">Pay at the salon. Prices may change for very long or thick hair.</p>
+    </aside>
+  </main>
+
+  <footer>K-pop looks are hairstyle inspiration only. Coolto Cuts is not affiliated with the artists shown. Photos credited under each style.</footer>
+
+  <script src="ui.js"></script>
+  <script src="book.js"></script>
+</body>
+</html>
